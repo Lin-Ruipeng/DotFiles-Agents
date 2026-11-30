@@ -6,6 +6,8 @@
 *.bash text eol=lf
 .gitignore    text eol=lf
 .gitattributes text eol=lf
+# qoder 的 BASH_ENV 载荷：无扩展名文件，会被 bash source，必须 LF（CRLF 会炸）
+qoder/encoding/bash_env text eol=lf
 
 # PowerShell 脚本用 CRLF（Windows 习惯），但必须保持 ASCII 内容
 *.ps1  text eol=crlf

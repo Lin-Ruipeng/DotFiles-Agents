@@ -17,6 +17,11 @@
 **记住一句话**：Node / Python 的 Unicode 字符串 → 交给控制台 → 控制台按「控制台代码页」编成字节。
 代码页不是 UTF-8，就一定乱。
 
+**为什么乱码会"咬人"**：bash 管道是**裸字节直通**、不转码。多数错配产出的不是显眼的 `�`，
+而是**合法但错误的字符**——UTF-8 字节被当 GBK 解，得到像汉字的垃圾（实测 `中文` → `涓`），
+不抛异常、不报错、一路绿灯落库，等到下游或用户报 bug 才暴露。
+这就是这类问题"咬人"的含义：静默通过、延迟发作。
+
 ---
 
 ## 2. 三层修法，作用域完全不同
@@ -44,6 +49,26 @@ export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
 **注意**：`.bashrc` / `.bash_profile` **不会**被 `bash -c` 读取，放那里是无效的。
 
+本仓库有两条第 2 层路线的完整实现：
+[`qoder/encoding/`](../qoder/encoding/README.md)（BASH_ENV 路线，用户级、对所有 bash 系进程生效）和
+[`pi/windows-utf8/`](../pi/windows-utf8/README.md)（`shellCommandPrefix` 路线，命令级、只对 pi 的命令生效）。
+两者机制不同、层级不同，可共存、幂等、不冲突。
+
+### 2a. BASH_ENV 机制详解（跨 Agent 通用）
+
+Agent 跑的多是 `bash -c` **非交互** shell。要让"每个新 bash 自动设 UTF-8"，常规钩子逐条实测排除：
+
+| 方案 | 结论 | 依据 |
+|---|---|---|
+| `~/.bashrc` / `/etc/profile` | **不执行** | 非交互且非 login（`shopt login_shell` 为 off，`opts=hBc`） |
+| 手动执行一次 `chcp 65001` | **不存活** | 代码页是进程/控制台属性；每次 bash 调用都是新进程，实测立刻回落到 936 |
+| IDE 插件的 `SessionStart` hook | **无效** | hook 的 `env` 字段只作用于 hook 自己的进程，无法注入 Agent 派生的子进程 |
+| **`BASH_ENV`** | **有效** ✅ | 非交互 bash 唯一会 source 的入口；实测 `bash -c` 读取成功 |
+
+`BASH_ENV` 是用户环境变量（注册表 `HKCU\Environment\BASH_ENV`），Agent 每次派生 bash 都会继承 →
+每次启动自动 source 载荷 → 机制级、静默、透明，不依赖任何 Agent 的记忆或自觉。
+完整实现与实测数据见 [`qoder/encoding/`](../qoder/encoding/README.md)。
+
 ### 第 3 层：系统开关（一劳永逸，但有兼容风险）
 
 设置 → 时间和语言 → 语言和区域 → 管理语言设置 → 更改系统区域设置 → 勾选
@@ -60,6 +85,7 @@ HKLM\SYSTEM\CurrentControlSet\Control\Nls\CodePage
 
 - 好处：所有程序（含 VS Code 终端、双击的 `.bat`、GUI 程序）默认 UTF-8，零命令开销。
 - 风险：只认 GBK 的老软件、老安装器、GBK 文本文件可能乱码；可逆（取消勾选重启）。
+- 与 [`qoder/encoding/README.md`](../qoder/encoding/README.md) 的"备选方案"一节互为印证：同一结论，不推荐作为默认。
 
 ---
 

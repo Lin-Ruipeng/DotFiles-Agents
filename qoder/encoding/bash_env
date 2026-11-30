@@ -1,0 +1,21 @@
+# windows-agent-kit :: encoding payload
+# 安装位置：~/.bash_env   由 BASH_ENV 指向   被每一个 bash 进程 source
+
+# 为什么是 BASH_ENV 而不是 ~/.bashrc：
+# Agent 的 Bash 工具跑的是 `bash -c`，非交互且非 login，~/.bashrc 与 /etc/profile 都不会执行。
+# BASH_ENV 是这种 shell 唯一会读的启动钩子。
+case "$OSTYPE" in
+  msys* | cygwin* | mingw*)
+    # 代码页是进程属性，每个新 bash 都从系统 ACP（zh-CN 为 936）重新开始，
+    # 所以必须在这里设，而不是指望某一次手动 chcp 能存活。
+    if [ -x /c/Windows/System32/chcp.com ]; then
+      /c/Windows/System32/chcp.com 65001 >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+
+export LANG=C.UTF-8
+export LC_ALL=C.UTF-8
+export PYTHONUTF8=1
+export PYTHONIOENCODING=utf-8
+export LESSCHARSET=utf-8

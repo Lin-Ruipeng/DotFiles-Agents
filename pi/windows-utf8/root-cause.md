@@ -89,6 +89,8 @@ spawn(shell, [...args, command], {
 每次命令都是新的 shell 进程 + 新的控制台对象，代码页回到系统默认。
 ⇒ **必须每条命令都设**，这正是 `shellCommandPrefix` 的用途。
 
+> 原理归纳见 [../../docs/windows-codepage-101.md](../../docs/windows-codepage-101.md) 第 2a 节。
+
 ---
 
 ## 5. 为什么 `.bashrc` 不行
@@ -109,6 +111,8 @@ const resolvedCommand = commandPrefix ? `${commandPrefix}\n${command}` : command
 ```
 
 用换行分隔，所以前缀失败**不会**影响后续命令（除非 shell 处于 `set -e`，见下）。
+
+> 原理归纳见 [../../docs/windows-codepage-101.md](../../docs/windows-codepage-101.md) 第 2a 节。
 
 ---
 

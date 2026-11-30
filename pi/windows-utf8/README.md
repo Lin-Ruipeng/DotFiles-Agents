@@ -81,10 +81,13 @@ pi 用 `bash -c "<命令>"` **非交互**执行，非交互 shell 不读 `.bashr
 只有 `BASH_ENV=<file>` 才会被非交互 shell 读取。
 `shellCommandPrefix` 正是 pi 官方为这类需求提供的钩子，实现是 `${prefix}\n${command}`。
 
+> 更完整的排除链（单次 `chcp` 不存活、IDE hook 无效、`BASH_ENV` 是唯一入口）见
+> [../../docs/windows-codepage-101.md](../../docs/windows-codepage-101.md) 第 2a 节。
+
 ### 为什么不能只改一次 `chcp`
 
 每次命令都是新的 shell + 新的控制台，代码页随之重置（实测：同一条命令内有效，下一条命令又回到 936）。
-所以必须**每条命令都设**。
+所以必须**每条命令都设**。原理归纳见 [../../docs/windows-codepage-101.md](../../docs/windows-codepage-101.md) 第 2a 节。
 
 ---
 
