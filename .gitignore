@@ -1,0 +1,19 @@
+# 凭据与本地状态 —— 永不入库
+auth.json
+**/auth.json
+*.env
+.env*
+secrets/
+credentials/
+
+# 会话与缓存
+sessions/
+models-store.json
+cache/
+node_modules/
+
+# 临时产物
+tmp/
+*.bak
+*.bak-*
+*.log.tmp

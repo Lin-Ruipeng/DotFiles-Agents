@@ -1,0 +1,20 @@
+# 统一换行，避免 Windows/Linux 混用时的意外
+* text=auto
+
+# shell 脚本必须 LF，否则 bash 会报 $'\r': command not found
+*.sh   text eol=lf
+*.bash text eol=lf
+.gitignore    text eol=lf
+.gitattributes text eol=lf
+
+# PowerShell 脚本用 CRLF（Windows 习惯），但必须保持 ASCII 内容
+*.ps1  text eol=crlf
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+# 文档与 JSON 用 LF 也可以，交给 autocrlf 处理
+*.md   text
+*.json text
+
+# 证据日志原样保留（其中包含乱码字节，不要转码）
+*.txt  -text

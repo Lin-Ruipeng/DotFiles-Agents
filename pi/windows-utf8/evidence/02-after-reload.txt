@@ -1,0 +1,85 @@
+
+=== S1 · MSYS/Git-Bash 侧 ===
+  PASS  echo 中文
+  PASS  ANSI-C $'\xNN' 字节转义
+  INFO  本机 bash 5.3.15 的 $'\uXXXX' 不展开（输出字面量），已有 \x 字节转义可代替；这是 Git-Bash 编译选项，与代码页无关。
+  PASS  sed 替换 中→漢
+  PASS  awk 输出中文
+  PASS  grep -P 匹配中文
+  PASS  stderr 中文
+  PASS  cat UTF-8 文件
+  PASS  find 中文文件名
+  PASS  ls 中文目录
+  PASS  字节层面 = E4B8AD…
+
+=== S2 · Git（提交信息/文件名/差异） ===
+  PASS  git log 中文提交信息
+  PASS  git status 中文文件名
+  PASS  git show 中文内容
+  PASS  git 中文路径无 8 进制转义
+
+=== S3 · cmd.exe ===
+  PASS  cmd chcp = 65001
+  PASS  cmd echo 中文
+  PASS  cmd type UTF-8 文件
+  PASS  cmd dir 中文文件名
+  PASS  cmd 链式 & 中文
+
+=== S4 · Windows PowerShell 5.1 ===
+  PASS  ps51 字符串
+  PASS  ps51 [Console]::OutputEncoding
+  PASS  ps51 Get-Content
+  PASS  ps51 Get-ChildItem 中文名
+  PASS  ps51 Select-String
+  PASS  ps51 写文件再读回
+
+=== S5 · PowerShell 7 ===
+  PASS  pwsh7 字符串
+  PASS  pwsh7 OutputEncoding
+  PASS  pwsh7 Get-Content
+
+=== S6 · Python ===
+  PASS  python 输出
+  PASS  python stdout 编码
+  PASS  python 读 UTF-8 文件
+  PASS  python 写→bash 读 往返
+
+=== S7 · Node ===
+  PASS  node console.log
+  PASS  node 写→bash 读 往返
+  PASS  node argv 传中文
+
+=== S8 · 字节完整性（不是“看着正常”，而是逐字节验证） ===
+  PASS  echo 的字节 = E4B8AD E69687
+  PASS  无 BOM 前缀
+  PASS  cmd 输出的字节 = UTF-8
+  PASS  ps51 输出的字节 = UTF-8
+  PASS  pwsh 输出的字节 = UTF-8
+  PASS  python 往返字节一致
+  PASS  ps51 Set-Content 是否加 BOM（已知问题）
+  INFO  ↑ 若显示 BOM，是 PS5.1 的既知行为（不是本方案的缺陷）；写文件想免 BOM 用 [IO.File]::WriteAllText。
+
+=== S9 · 前缀是否破坏命令语义 ===
+  PASS  exit 0
+  PASS  exit 1
+  PASS  exit 7 透传
+  PASS  未定义命令 = 127
+  PASS  heredoc 中文
+  PASS  管道 grep -c
+  PASS  && 短路
+  PASS  引号嵌套（cmd 内含引号）
+  PASS  嵌套 bash -c
+  PASS  python 内嵌引号
+  PASS  $? 不受前缀影响
+  PASS  环境变量正常
+  PASS  前缀不吞输入(stdin 立即 EOF)
+  INFO  stdin 仍是 /dev/null（pi 的 spawn 配置），交互式命令会立即 EOF —— 与本次改动无关。
+
+=== S10 · 已知边界（不属于本方案能力范围） ===
+  INFO  GBK 编码的输入文件仍然非法 UTF-8 → 需要 iconv -f GBK：中文
+  INFO  程序硬编码 GBK 输出（少数老工具）不受 chcp 影响，仍会乱码。
+
+=== 汇总 ===
+  PASS=55  FAIL=0
+
+  全部通过：当前 shell 链路（MSYS + Git + cmd + PS5.1 + PS7 + Python + Node）输出均为 UTF-8。

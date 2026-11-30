@@ -1,0 +1,84 @@
+
+=== A · 4 字节字符 / 代理对 / 组合字符（GBK 时代必炸） ===
+  PASS  bash echo 😀  [f09f9880]
+  PASS  bash 字面量 𠀀  [f0a08080]
+  PASS  bash 组合字符 e+ ́  [65cc81]
+  PASS  cmd echo 😀  [f09f9880]
+  PASS  cmd echo 𠀀  [f0a08080]
+  PASS  ps51 '😀'  [f09f9880]
+  PASS  ps51 '𠀀'（代理对）  [f0a08080]
+  PASS  pwsh '😀'  [f09f9880]
+  PASS  python '😀'  [f09f9880]
+  PASS  node '😀'  [f09f9880]
+  PASS  阿拉伯语输出
+  PASS  全角标点
+  PASS  ZWJ 家庭 emoji 👨‍👩‍👧‍👦
+  PASS  RTL 不插控制符（无 U+202E）
+
+=== B · 跨层三角往返（bash ⇄ node ⇄ python ⇄ cmd ⇄ ps51） ===
+  PASS  源文件字节  [f09f9880f0a08080d8a7d984d8b9d8b1d8a8d98ad8a9e4b8ade69687]
+  PASS  node 读源 → 写  [f09f9880f0a08080d8a7d984d8b9d8b1d8a8d98ad8a9e4b8ade69687]
+  PASS  python 读源 → 写  [f09f9880f0a08080d8a7d984d8b9d8b1d8a8d98ad8a9e4b8ade69687]
+  PASS  ps51 WriteAllText 往返  [f09f9880f0a08080d8a7d984d8b9d8b1d8a8d98ad8a9e4b8ade69687]
+  PASS  cmd type 透传  [f09f9880f0a08080]
+  PASS  三层嵌套 bash→cmd→bash
+
+=== C · 文件名含 emoji / 生僻字 ===
+  PASS  bash ls 文件名
+  PASS  find 定位
+  PASS  cmd dir /b 可列举
+  PASS  ps51 Get-ChildItem
+  PASS  node fs.readdir
+  PASS  python os.listdir
+  PASS  cat 路径含 emoji
+
+=== D · argv / 环境变量 / 批处理 ===
+  PASS  环境变量 → cmd %VAR%
+  PASS  argv → node
+  PASS  argv → python
+  PASS  bat 文件内 CJK+emoji
+  PASS  bat 内 %VAR%
+
+=== E · Windows 原生工具输出 ===
+  PASS  cmd //c where cmd
+  PASS  cmd //c whoami
+  PASS  cmd //c ver
+  PASS  cmd //c tasklist /fo csv /nh
+  PASS  cmd //c ipconfig
+  PASS  cmd //c systeminfo
+  PASS  wmic os get caption
+  PASS  tasklist 无乱码字符
+  PASS  chcp 本身可读
+
+=== F · Git 里的 emoji / 生僻字 ===
+warning: in the working copy of '😀𠀀.txt', LF will be replaced by CRLF the next time Git touches it
+  PASS  git log emoji
+  PASS  git show 内容
+  PASS  git branch emoji
+  PASS  git status 文件名
+  PASS  git diff 内容
+
+=== G · 文本处理与重定向 ===
+  PASS  sort 不破坏字节
+  PASS  uniq -c
+  PASS  awk 处理 emoji
+  PASS  重定向写读
+  PASS  2>&1 合并
+  INFO  残留风险：cut -c 在 MSYS 上是字节模式，cut -c1 得到半个字符 [e4]；中文请改用 ${s:0:1} 或 awk substr
+  PASS  bash ${s:0:1} 按字符
+  PASS  awk substr 按字符
+  PASS  wc -c 字节数正确
+  PASS  wc -m 对 3 字节字符正确
+  INFO  残留风险：wc -m 把 😀 数成 2（得到 4 而非 3），emoji 长度统计请用 python/node
+
+=== H · 50KB 截断边界（多字节安全） ===
+  INFO  生成 60000+ 字节，pi 会按整行截断到约 50KB；最后一行必须是完整字符。
+  尾部预览: TAIL_MARKER_中文😀
+
+  PASS  文件本身完整
+  INFO  ↑ 真实截断发生在我收到的输出里，需人工看末尾是否为 U+FFFD。
+
+=== 汇总 ===
+  PASS=56  FAIL=0
+
+  压力测试全部通过。

@@ -1,0 +1,9 @@
+{
+  "packages": [
+    "npm:pi-subagents",
+    "npm:pi-web-access",
+    "npm:@plannotator/pi-extension",
+    "npm:cc-safety-net"
+  ],
+  "shellCommandPrefix": "chcp.com 65001 >/dev/null 2>&1 || true"
+}

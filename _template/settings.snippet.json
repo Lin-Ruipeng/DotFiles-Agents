@@ -1,0 +1,4 @@
+{
+  "_comment": "复制到 <agent-name>/settings/，只保留真正需要的键，去掉本注释行",
+  "<key>": "<value>"
+}

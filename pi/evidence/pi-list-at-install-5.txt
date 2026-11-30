@@ -1,0 +1,24 @@
+# 历史快照：安装当时有 5 个包（billion-context 后因与其他插件冲突被移除）
+# pi list（安装后）  采集时间: 2026-11-30 17:16:05
+
+User packages:
+  npm:pi-subagents
+    C:\Users\likes\.pi\agent\npm\node_modules\pi-subagents
+  npm:pi-web-access
+    C:\Users\likes\.pi\agent\npm\node_modules\pi-web-access
+  npm:@plannotator/pi-extension
+    C:\Users\likes\.pi\agent\npm\node_modules\@plannotator\pi-extension
+  npm:billion-context
+    C:\Users\likes\.pi\agent\npm\node_modules\billion-context
+  npm:cc-safety-net
+    C:\Users\likes\.pi\agent\npm\node_modules\cc-safety-net
+
+# 已安装版本（读取各自 package.json）
+pi-subagents                     0.90.0
+pi-web-access                    0.48.0
+@plannotator/pi-extension        0.29.8
+billion-context                  0.1.218
+cc-safety-net                    2.9.0
+
+# 会话可用工具（pi --mode json --print 实测）
+read bash edit write subagent web_search source_check fetch_content get_search_content  (4 -> 9)
